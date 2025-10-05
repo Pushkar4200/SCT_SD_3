@@ -1,0 +1,107 @@
+import java.util.Scanner;
+
+public class SudokuGame {
+
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    boolean playAgain = true;
+
+    System.out.println("\n=== Welcome to the Sudoku Solver! ===");
+
+    while (playAgain) {
+      // Step 1: Get subgrid size
+      System.out.println("\nEnter the subgrid size:");
+      System.out.print("Number of rows in subgrid: ");
+      int subRows = sc.nextInt();
+      System.out.print("Number of columns in subgrid: ");
+      int subCols = sc.nextInt();
+
+      int N = subRows * subCols;
+      int[][] board = new int[N][N];
+
+      System.out.println("\nEnter the Sudoku puzzle (use 0 for empty cells):");
+      for (int i = 0; i < N; i++) {
+        System.out.print("Row " + (i + 1) + ": ");
+        for (int j = 0; j < N; j++) {
+          board[i][j] = sc.nextInt();
+        }
+      }
+
+      System.out.println("\nInput Sudoku Puzzle:");
+      printBoard(board, subRows, subCols);
+
+      if (solveSudoku(board, 0, 0, subRows, subCols)) {
+        System.out.println("\nSolved Sudoku Puzzle:");
+        printBoard(board, subRows, subCols);
+      } else {
+        System.out.println("\nNo solution exists for the given puzzle.");
+      }
+
+      System.out.print("\nDo you want to solve another puzzle? (yes/no): ");
+      String response = sc.next();
+      if (!response.equalsIgnoreCase("yes")) {
+        playAgain = false;
+        System.out.println("\nThank you for playing Sudoku Solver! Goodbye!\n");
+      }
+    }
+
+    sc.close();
+  }
+
+  public static boolean solveSudoku(int[][] board, int row, int col, int subRows, int subCols) {
+    int N = board.length;
+
+    if (row == N)
+      return true;
+    if (col == N)
+      return solveSudoku(board, row + 1, 0, subRows, subCols);
+    if (board[row][col] != 0)
+      return solveSudoku(board, row, col + 1, subRows, subCols);
+
+    for (int num = 1; num <= N; num++) {
+      if (isSafe(board, row, col, num, subRows, subCols)) {
+        board[row][col] = num;
+        if (solveSudoku(board, row, col + 1, subRows, subCols))
+          return true;
+        board[row][col] = 0; // backtrack
+      }
+    }
+    return false;
+  }
+
+
+  public static boolean isSafe(int[][] board, int row, int col, int num, int subRows, int subCols) {
+    int N = board.length;
+
+    for (int i = 0; i < N; i++)
+      if (board[row][i] == num || board[i][col] == num)
+        return false;
+
+    int startRow = row - row % subRows;
+    int startCol = col - col % subCols;
+    for (int i = startRow; i < startRow + subRows; i++)
+      for (int j = startCol; j < startCol + subCols; j++)
+        if (board[i][j] == num)
+          return false;
+
+    return true;
+  }
+
+
+  public static void printBoard(int[][] board, int subRows, int subCols) {
+    int N = board.length;
+    for (int i = 0; i < N; i++) {
+      if (i % subRows == 0 && i != 0) {
+        for (int k = 0; k < N * 3 + subCols - 1; k++)
+          System.out.print("-");
+        System.out.println();
+      }
+      for (int j = 0; j < N; j++) {
+        if (j % subCols == 0 && j != 0)
+          System.out.print(" | ");
+        System.out.printf("%2d ", board[i][j]);
+      }
+      System.out.println();
+    }
+  }
+}
